@@ -101,18 +101,6 @@
 
             <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
                 <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="block text-xs font-black uppercase">Web App URL GAS (Deployment)</label>
-                        <span id="gas-url-status" class="text-[10px] font-bold text-green-600 dark:text-neoGreen hidden flex items-center gap-1">
-                            <i class="fa-solid fa-circle-check"></i> Tersimpan
-                        </span>
-                    </div>
-                    <input type="text" id="login-gas-url" oninput="autoSaveGasUrl(this.value)" placeholder="https://script.google.com/macros/s/.../exec" 
-                           class="w-full p-2.5 bg-gray-50 dark:bg-gray-800 text-black dark:text-white neo-border font-mono text-xs focus:outline-none focus:bg-yellow-100">
-                    <p class="text-[10px] text-gray-500 mt-1">*Tampal sekali sahaja. Pelayar akan ingat URL ini secara automatik.</p>
-                </div>
-
-                <div>
                     <label class="block text-xs font-black uppercase mb-1">Username</label>
                     <input type="text" id="login-username" required placeholder="admin1"
                            class="w-full p-2.5 bg-gray-50 dark:bg-gray-800 text-black dark:text-white neo-border font-bold text-sm focus:outline-none focus:bg-yellow-100">
@@ -456,6 +444,7 @@
 
     <script>
         // Global State & Config Variables
+        // MASUKKAN URL WEB APP APPS SCRIPT ANDA DI SINI
         let GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz_SAMPLE_DEPLOYMENT_URL/exec";
         let sessionToken = null;
         let currentUser = null;
@@ -474,14 +463,6 @@
 
         // Initialize on Page Load
         window.addEventListener('DOMContentLoaded', () => {
-            const savedUrl = localStorage.getItem('GAS_WEB_APP_URL');
-            if (savedUrl) {
-                GAS_WEB_APP_URL = savedUrl;
-                const urlInput = document.getElementById('login-gas-url');
-                if (urlInput) urlInput.value = savedUrl;
-                showUrlSavedBadge(true);
-            }
-
             const savedToken = localStorage.getItem('koku_session_token');
             if (savedToken) {
                 sessionToken = savedToken;
@@ -490,29 +471,6 @@
                 fetchDataFromGAS();
             }
         });
-
-        // Auto Save GAS URL On Input Change
-        function autoSaveGasUrl(val) {
-            const cleanUrl = val.trim();
-            if (cleanUrl.startsWith("http")) {
-                GAS_WEB_APP_URL = cleanUrl;
-                localStorage.setItem('GAS_WEB_APP_URL', cleanUrl);
-                showUrlSavedBadge(true);
-            } else {
-                showUrlSavedBadge(false);
-            }
-        }
-
-        function showUrlSavedBadge(isSaved) {
-            const badge = document.getElementById('gas-url-status');
-            if (badge) {
-                if (isSaved) {
-                    badge.classList.remove('hidden');
-                } else {
-                    badge.classList.add('hidden');
-                }
-            }
-        }
 
         // Helper: Escape HTML to Prevent Stored XSS
         function escapeHTML(str) {
@@ -550,12 +508,6 @@
         async function callGASApi(action, payload = {}) {
             if (isDemoMode) {
                 return { success: true, message: "Demo Mode Active", data: getDemoDataset() };
-            }
-
-            const customUrl = document.getElementById('login-gas-url').value.trim();
-            if (customUrl && customUrl.startsWith("http")) {
-                GAS_WEB_APP_URL = customUrl;
-                localStorage.setItem('GAS_WEB_APP_URL', customUrl);
             }
 
             try {
