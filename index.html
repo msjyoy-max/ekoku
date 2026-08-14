@@ -5,15 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Kokurikulum Sekolah</title>
     
-    <!-- PWA & Favicon (Guna Logo Rasmi) -->
     <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1k9LsrLODHIDHiGlXc_gLZvOZn5labfBR">
     <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1k9LsrLODHIDHiGlXc_gLZvOZn5labfBR">
     <meta name="theme-color" content="#FFE600">
 
-    <!-- Tailwind CSS & FontAwesome -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <script>
@@ -67,23 +64,23 @@
 </head>
 <body class="bg-neoBg dark:bg-neoBgDark text-black dark:text-white min-h-screen font-sans transition-colors duration-200">
 
-    <!-- TOAST NOTIFICATION -->
     <div id="toast" class="fixed top-5 right-5 z-50 hidden max-w-md p-4 neo-card bg-white dark:bg-neoCardDark text-black dark:text-white font-bold flex items-center gap-3">
         <i id="toast-icon" class="fa-solid fa-info-circle text-xl"></i>
         <span id="toast-msg">Notifikasi</span>
     </div>
 
-    <!-- SKRIN LOG MASUK -->
+    <!-- SKRIN LOG MASUK & REGISTER -->
     <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
         <div class="neo-card bg-white dark:bg-neoCardDark p-6 sm:p-8 rounded-none max-w-md w-full">
             <div class="flex items-center gap-4 mb-6 pb-4 border-b-4 border-black dark:border-white">
                 <img src="https://lh3.googleusercontent.com/d/1k9LsrLODHIDHiGlXc_gLZvOZn5labfBR" alt="Logo Koku" class="w-16 h-16 object-contain border-2 border-black dark:border-white shadow-neo-sm bg-neoYellow p-1">
                 <div>
-                    <h1 class="text-2xl font-black uppercase tracking-wider">LOG MASUK ADMIN</h1>
+                    <h1 id="auth-title" class="text-2xl font-black uppercase tracking-wider">LOG MASUK ADMIN</h1>
                     <p class="text-xs font-bold text-gray-600 dark:text-gray-300">Dashboard Kokurikulum Sekolah</p>
                 </div>
             </div>
 
+            <!-- FORM LOGIN -->
             <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-black uppercase mb-1">Username</label>
@@ -92,7 +89,12 @@
 
                 <div>
                     <label class="block text-xs font-black uppercase mb-1">Katalaluan</label>
-                    <input type="password" id="login-password" required class="w-full p-3 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold focus:outline-none focus:bg-neoYellow focus:text-black">
+                    <div class="relative">
+                        <input type="password" id="login-password" required class="w-full p-3 pr-10 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold focus:outline-none focus:bg-neoYellow focus:text-black">
+                        <button type="button" onclick="togglePasswordVisibility('login-password', 'login-eye-icon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-black dark:text-white p-1">
+                            <i id="login-eye-icon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <button type="submit" id="btn-login" class="w-full neo-btn bg-neoYellow text-black font-black p-3 uppercase text-sm flex items-center justify-center gap-2">
@@ -102,13 +104,51 @@
                 <button type="button" onclick="enableDemoMode()" class="w-full neo-btn bg-gray-200 dark:bg-gray-700 text-black dark:text-white font-bold p-2 text-xs uppercase">
                     <i class="fa-solid fa-flask"></i> Guna Mod Demo / Uji Pelayar
                 </button>
+
+                <div class="text-center pt-2">
+                    <button type="button" onclick="switchAuthView('register')" class="text-xs font-black underline hover:text-neoBlue uppercase">
+                        Belum ada akaun? Daftar Pengguna Baru
+                    </button>
+                </div>
+            </form>
+
+            <!-- FORM REGISTER -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-xs font-black uppercase mb-1">Username Baru</label>
+                    <input type="text" id="reg-username" required class="w-full p-3 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold focus:outline-none focus:bg-neoYellow focus:text-black">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-black uppercase mb-1">Katalaluan</label>
+                    <div class="relative">
+                        <input type="password" id="reg-password" required minlength="6" class="w-full p-3 pr-10 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold focus:outline-none focus:bg-neoYellow focus:text-black">
+                        <button type="button" onclick="togglePasswordVisibility('reg-password', 'reg-eye-icon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-black dark:text-white p-1">
+                            <i id="reg-eye-icon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-black uppercase mb-1">Sahkan Katalaluan</label>
+                    <input type="password" id="reg-confirm-password" required minlength="6" class="w-full p-3 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold focus:outline-none focus:bg-neoYellow focus:text-black">
+                </div>
+
+                <button type="submit" id="btn-register" class="w-full neo-btn bg-neoGreen text-black font-black p-3 uppercase text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i> Daftar Akaun
+                </button>
+
+                <div class="text-center pt-2">
+                    <button type="button" onclick="switchAuthView('login')" class="text-xs font-black underline hover:text-neoBlue uppercase">
+                        Sudah ada akaun? Kembali ke Log Masuk
+                    </button>
+                </div>
             </form>
         </div>
     </div>
 
     <!-- MAIN DASHBOARD -->
     <div id="main-dashboard" class="hidden min-h-screen flex flex-col">
-        <!-- HEADER -->
         <header class="bg-neoYellow text-black border-b-4 border-black p-4 sticky top-0 z-40">
             <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
@@ -120,22 +160,14 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button onclick="toggleDarkMode()" class="neo-btn bg-white p-2 text-black text-sm" title="Tukar Mode Gelap/Terang">
-                        <i class="fa-solid fa-moon"></i>
-                    </button>
-                    <button onclick="fetchDataFromGAS()" class="neo-btn bg-neoGreen text-black font-bold text-xs px-3 py-2 uppercase flex items-center gap-1">
-                        <i class="fa-solid fa-rotate"></i> Sync GAS
-                    </button>
-                    <button onclick="handleLogout()" class="neo-btn bg-neoRed text-white font-bold text-xs px-3 py-2 uppercase flex items-center gap-1">
-                        <i class="fa-solid fa-power-off"></i> Keluar
-                    </button>
+                    <button onclick="toggleDarkMode()" class="neo-btn bg-white p-2 text-black text-sm"><i class="fa-solid fa-moon"></i></button>
+                    <button onclick="fetchDataFromGAS()" class="neo-btn bg-neoGreen text-black font-bold text-xs px-3 py-2 uppercase flex items-center gap-1"><i class="fa-solid fa-rotate"></i> Sync GAS</button>
+                    <button onclick="handleLogout()" class="neo-btn bg-neoRed text-white font-bold text-xs px-3 py-2 uppercase flex items-center gap-1"><i class="fa-solid fa-power-off"></i> Keluar</button>
                 </div>
             </div>
         </header>
 
-        <!-- CONTAINER CONTENT -->
         <main class="max-w-7xl mx-auto w-full p-4 sm:p-6 flex-grow space-y-6">
-            <!-- TAB BUTTONS -->
             <div class="flex border-b-4 border-black dark:border-white gap-2">
                 <button id="tab-btn-overview" onclick="switchTab('overview')" class="neo-btn bg-neoYellow text-black px-6 py-3 font-black text-sm uppercase tracking-wider border-b-0 flex items-center gap-2">
                     <i class="fa-solid fa-chart-pie"></i> Overview & Analisis
@@ -145,122 +177,58 @@
                 </button>
             </div>
 
-            <!-- FILTER SECTION -->
             <div class="neo-card bg-white dark:bg-neoCardDark p-4 space-y-3">
                 <div class="flex items-center justify-between border-b-2 border-black dark:border-white pb-2">
-                    <h3 class="font-black text-sm uppercase flex items-center gap-2">
-                        <i class="fa-solid fa-filter"></i> Tapisan Data / Filter
-                    </h3>
+                    <h3 class="font-black text-sm uppercase flex items-center gap-2"><i class="fa-solid fa-filter"></i> Tapisan Data / Filter</h3>
                     <button onclick="resetFilters()" class="text-xs font-bold underline hover:text-neoRed">Reset Filter</button>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-                    <div>
-                        <label class="block text-[10px] font-black uppercase mb-0.5">Tingkatan</label>
-                        <select id="filter-tingkatan" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black uppercase mb-0.5">Kelas</label>
-                        <select id="filter-kelas" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black uppercase mb-0.5">Jantina</label>
-                        <select id="filter-jantina" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black uppercase mb-0.5">Unit</label>
-                        <select id="filter-unit" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black uppercase mb-0.5">Kelab</label>
-                        <select id="filter-kelab" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black uppercase mb-0.5">Sukan</label>
-                        <select id="filter-sukan" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black uppercase mb-0.5">Rumah</label>
-                        <select id="filter-rumah" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select>
-                    </div>
+                    <div><label class="block text-[10px] font-black uppercase mb-0.5">Tingkatan</label><select id="filter-tingkatan" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select></div>
+                    <div><label class="block text-[10px] font-black uppercase mb-0.5">Kelas</label><select id="filter-kelas" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select></div>
+                    <div><label class="block text-[10px] font-black uppercase mb-0.5">Jantina</label><select id="filter-jantina" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select></div>
+                    <div><label class="block text-[10px] font-black uppercase mb-0.5">Unit</label><select id="filter-unit" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select></div>
+                    <div><label class="block text-[10px] font-black uppercase mb-0.5">Kelab</label><select id="filter-kelab" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select></div>
+                    <div><label class="block text-[10px] font-black uppercase mb-0.5">Sukan</label><select id="filter-sukan" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select></div>
+                    <div><label class="block text-[10px] font-black uppercase mb-0.5">Rumah</label><select id="filter-rumah" onchange="applyFilters()" class="w-full text-xs p-1.5 border-2 border-black dark:border-white bg-gray-50 dark:bg-gray-800 font-bold"><option value="">Semua</option></select></div>
                 </div>
             </div>
 
-            <!-- TAB 1: OVERVIEW -->
             <div id="tab-content-overview" class="space-y-6">
-                <!-- KPI CARDS -->
                 <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div class="neo-card bg-neoYellow text-black p-4">
-                        <div class="text-xs font-black uppercase">Jumlah Pelajar</div>
-                        <div id="kpi-total-murid" class="text-3xl font-black mt-1">0</div>
-                    </div>
-                    <div class="neo-card bg-neoGreen text-black p-4">
-                        <div class="text-xs font-black uppercase">Unit Beruniform</div>
-                        <div id="kpi-total-unit" class="text-3xl font-black mt-1">0</div>
-                    </div>
-                    <div class="neo-card bg-neoBlue text-black p-4 col-span-2 lg:col-span-1">
-                        <div class="text-xs font-black uppercase">Kelab & Persatuan</div>
-                        <div id="kpi-total-kelab" class="text-3xl font-black mt-1">0</div>
-                    </div>
+                    <div class="neo-card bg-neoYellow text-black p-4"><div class="text-xs font-black uppercase">Jumlah Pelajar</div><div id="kpi-total-murid" class="text-3xl font-black mt-1">0</div></div>
+                    <div class="neo-card bg-neoGreen text-black p-4"><div class="text-xs font-black uppercase">Unit Beruniform</div><div id="kpi-total-unit" class="text-3xl font-black mt-1">0</div></div>
+                    <div class="neo-card bg-neoBlue text-black p-4 col-span-2 lg:col-span-1"><div class="text-xs font-black uppercase">Kelab & Persatuan</div><div id="kpi-total-kelab" class="text-3xl font-black mt-1">0</div></div>
                 </div>
 
-                <!-- CHARTS GRID -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="neo-card bg-white dark:bg-neoCardDark p-4">
-                        <h4 class="font-black text-xs uppercase mb-3 border-b-2 border-black dark:border-white pb-1">Agihan Unit Beruniform</h4>
-                        <div class="h-64 relative"><canvas id="chart-unit"></canvas></div>
-                    </div>
-                    <div class="neo-card bg-white dark:bg-neoCardDark p-4">
-                        <h4 class="font-black text-xs uppercase mb-3 border-b-2 border-black dark:border-white pb-1">Agihan Kelab & Persatuan</h4>
-                        <div class="h-64 relative"><canvas id="chart-kelab"></canvas></div>
-                    </div>
-                    <div class="neo-card bg-white dark:bg-neoCardDark p-4">
-                        <h4 class="font-black text-xs uppercase mb-3 border-b-2 border-black dark:border-white pb-1">Agihan Sukan & Permainan</h4>
-                        <div class="h-64 relative"><canvas id="chart-sukan"></canvas></div>
-                    </div>
-                    <div class="neo-card bg-white dark:bg-neoCardDark p-4">
-                        <h4 class="font-black text-xs uppercase mb-3 border-b-2 border-black dark:border-white pb-1">Agihan Rumah Sukan</h4>
-                        <div class="h-64 relative"><canvas id="chart-rumah"></canvas></div>
-                    </div>
+                    <div class="neo-card bg-white dark:bg-neoCardDark p-4"><h4 class="font-black text-xs uppercase mb-3 border-b-2 border-black dark:border-white pb-1">Agihan Unit Beruniform</h4><div class="h-64 relative"><canvas id="chart-unit"></canvas></div></div>
+                    <div class="neo-card bg-white dark:bg-neoCardDark p-4"><h4 class="font-black text-xs uppercase mb-3 border-b-2 border-black dark:border-white pb-1">Agihan Kelab & Persatuan</h4><div class="h-64 relative"><canvas id="chart-kelab"></canvas></div></div>
+                    <div class="neo-card bg-white dark:bg-neoCardDark p-4"><h4 class="font-black text-xs uppercase mb-3 border-b-2 border-black dark:border-white pb-1">Agihan Sukan & Permainan</h4><div class="h-64 relative"><canvas id="chart-sukan"></canvas></div></div>
+                    <div class="neo-card bg-white dark:bg-neoCardDark p-4"><h4 class="font-black text-xs uppercase mb-3 border-b-2 border-black dark:border-white pb-1">Agihan Rumah Sukan</h4><div class="h-64 relative"><canvas id="chart-rumah"></canvas></div></div>
                 </div>
             </div>
 
-            <!-- TAB 2: SENARAI PELAJAR -->
             <div id="tab-content-pelajar" class="hidden space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <input type="text" id="table-search" onkeyup="applyFilters()" placeholder="Cari Nama / No. KP..." class="p-2 border-2 border-black dark:border-white bg-white dark:bg-gray-800 text-xs font-bold w-full sm:w-72">
-                    <button onclick="exportToCSV()" class="neo-btn bg-neoPurple text-white font-bold text-xs px-4 py-2 uppercase flex items-center gap-2">
-                        <i class="fa-solid fa-file-csv"></i> Export CSV
-                    </button>
+                    <button onclick="exportToCSV()" class="neo-btn bg-neoPurple text-white font-bold text-xs px-4 py-2 uppercase flex items-center gap-2"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
                 </div>
 
                 <div class="neo-card bg-white dark:bg-neoCardDark overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse">
                         <thead>
                             <tr class="bg-black text-white dark:bg-white dark:text-black font-black uppercase border-b-2 border-black">
-                                <th class="p-3">#</th>
-                                <th class="p-3">Nama Pelajar</th>
-                                <th class="p-3">No. KP</th>
-                                <th class="p-3">Tingkatan</th>
-                                <th class="p-3">Kelas</th>
-                                <th class="p-3">Jantina</th>
-                                <th class="p-3">Unit</th>
-                                <th class="p-3">Kelab</th>
-                                <th class="p-3">Sukan</th>
-                                <th class="p-3">Rumah</th>
+                                <th class="p-3">#</th><th class="p-3">Nama Pelajar</th><th class="p-3">No. KP</th><th class="p-3">Tingkatan</th><th class="p-3">Kelas</th><th class="p-3">Jantina</th><th class="p-3">Unit</th><th class="p-3">Kelab</th><th class="p-3">Sukan</th><th class="p-3">Rumah</th>
                             </tr>
                         </thead>
-                        <tbody id="student-table-body" class="font-bold divide-y divide-black dark:divide-white">
-                            <!-- Rows rendered via JS -->
-                        </tbody>
+                        <tbody id="student-table-body" class="font-bold divide-y divide-black dark:divide-white"></tbody>
                     </table>
                 </div>
             </div>
         </main>
     </div>
 
-    <!-- JAVASCRIPT LOGIC -->
     <script>
-        // HARDCODED URL GAS BACKEND
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwqo72H4g82aJpM1Sj4vSsn378iS7i8IqP2Qp-O1s-vR46X13p35p5j0A9Z/exec";
 
         let rawData = [];
@@ -268,7 +236,6 @@
         let activeTab = 'overview';
         let charts = {};
 
-        // INITIAL LOAD
         window.addEventListener('DOMContentLoaded', () => {
             const session = localStorage.getItem('koku_session');
             if (session) {
@@ -276,6 +243,34 @@
                 fetchDataFromGAS();
             }
         });
+
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        function switchAuthView(view) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const authTitle = document.getElementById('auth-title');
+
+            if (view === 'register') {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                authTitle.innerText = "DAFTAR PENGGUNA";
+            } else {
+                regForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                authTitle.innerText = "LOG MASUK ADMIN";
+            }
+        }
 
         function showToast(msg, type = 'info') {
             const toast = document.getElementById('toast');
@@ -309,7 +304,6 @@
                 });
                 return await response.json();
             } catch (err) {
-                console.error("GAS API Error:", err);
                 return { success: false, message: "Gagal berhubung dengan pelayan GAS." };
             }
         }
@@ -338,6 +332,34 @@
             btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> Log Masuk`;
         }
 
+        async function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const confirmPassword = document.getElementById('reg-confirm-password').value.trim();
+            const btn = document.getElementById('btn-register');
+
+            if (password !== confirmPassword) {
+                return showToast("Katalaluan tidak sepadan!", "error");
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mendaftar...`;
+
+            const res = await callGASApi('registerUser', { username, password });
+
+            if (res.success) {
+                showToast("Pendaftaran berjaya! Sila log masuk.", "success");
+                document.getElementById('register-form').reset();
+                switchAuthView('login');
+            } else {
+                showToast(res.message || "Pendaftaran gagal!", "error");
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-user-plus"></i> Daftar Akaun`;
+        }
+
         function enableDemoMode() {
             localStorage.setItem('koku_session', JSON.stringify({ username: 'demo', token: 'demo' }));
             showDashboard();
@@ -363,13 +385,10 @@
 
         function cleanData(data) {
             const escapeHTML = (str) => String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
-            
             return data.map((item, index) => {
                 const findVal = (keys) => {
                     for (let k of keys) {
-                        const matchedKey = Object.keys(item).find(ik => 
-                            ik.toLowerCase().replace(/[^a-z0-9]/g, '') === k.toLowerCase().replace(/[^a-z0-9]/g, '')
-                        );
+                        const matchedKey = Object.keys(item).find(ik => ik.toLowerCase().replace(/[^a-z0-9]/g, '') === k.toLowerCase().replace(/[^a-z0-9]/g, ''));
                         if (matchedKey && item[matchedKey] !== undefined && item[matchedKey] !== null && item[matchedKey].toString().trim() !== '') {
                             return item[matchedKey].toString().trim();
                         }
@@ -379,7 +398,6 @@
 
                 const nama = escapeHTML(findVal(['Nama', 'NAMA', 'NAMA MURID', 'NAMA PELAJAR', 'NAME']));
                 let nokp = escapeHTML(findVal(['No. KP', 'NO KP', 'KP', 'MYKID', 'NO.KP', 'NO KAD PENGENALAN', 'IC', 'NO IC']));
-                
                 if (!nokp) nokp = `ID-${(index + 1).toString().padStart(4, '0')}`;
 
                 return {
@@ -423,8 +441,7 @@
         function loadDemoData() {
             const dummy = [
                 { Nama: 'AHMAD BIN ALI', NoKP: '080101035555', Tingkatan: '5', Kelas: '5 BERSIH', Jantina: 'LELAKI', Unit: 'KADET POLIS', Kelab: 'BAHASA MELAYU', Sukan: 'BOLA SEPAK', Rumah: 'MERAH' },
-                { Nama: 'SITI NURHALIZA BINTI ABU', NoKP: '080202036666', Tingkatan: '5', Kelas: '5 CEKAP', Jantina: 'PEREMPUAN', Unit: 'PENGAKAP', Kelab: 'ROBOTIK', Sukan: 'BOLA JARING', Rumah: 'BIRU' },
-                { Nama: 'CHONG WEI', NoKP: '090303037777', Tingkatan: '4', Kelas: '4 CEKAP', Jantina: 'LELAKI', Unit: 'BSMM', Kelab: 'CATUR', Sukan: 'BADMINTON', Rumah: 'HIJAU' }
+                { Nama: 'SITI NURHALIZA BINTI ABU', NoKP: '080202036666', Tingkatan: '5', Kelas: '5 CEKAP', Jantina: 'PEREMPUAN', Unit: 'PENGAKAP', Kelab: 'ROBOTIK', Sukan: 'BOLA JARING', Rumah: 'BIRU' }
             ];
             rawData = cleanData(dummy);
             filteredData = [...rawData];
@@ -432,7 +449,7 @@
             updateKPIs();
             renderCharts();
             renderTable();
-            document.getElementById('data-status-badge').innerHTML = "Mod Demo (3 Rekod)";
+            document.getElementById('data-status-badge').innerHTML = "Mod Demo";
         }
 
         function switchTab(tabName) {
@@ -472,9 +489,7 @@
                 const select = document.getElementById(f.id);
                 if (!select) return;
                 const currentVal = select.value;
-                const values = [...new Set(rawData.map(item => item[f.key]))]
-                    .filter(v => v && v !== '-')
-                    .sort();
+                const values = [...new Set(rawData.map(item => item[f.key]))].filter(v => v && v !== '-').sort();
 
                 select.innerHTML = '<option value="">Semua</option>';
                 values.forEach(val => {
@@ -535,16 +550,13 @@
             const counts = {};
             data.forEach(item => {
                 const val = item[key];
-                if (val && val !== '-') {
-                    counts[val] = (counts[val] || 0) + 1;
-                }
+                if (val && val !== '-') counts[val] = (counts[val] || 0) + 1;
             });
             return counts;
         }
 
         function renderCharts() {
             if (activeTab !== 'overview') return;
-
             const neoColors = ['#FFE600', '#00E676', '#29B6F6', '#FF5252', '#AB47BC', '#FFA726', '#26A69A'];
 
             const renderBar = (canvasId, counts) => {
@@ -552,7 +564,6 @@
                 const values = Object.values(counts);
 
                 if (charts[canvasId]) charts[canvasId].destroy();
-
                 const ctx = document.getElementById(canvasId)?.getContext('2d');
                 if (!ctx) return;
 
@@ -560,20 +571,13 @@
                     type: 'bar',
                     data: {
                         labels,
-                        datasets: [{
-                            data: values,
-                            backgroundColor: neoColors,
-                            borderColor: '#000',
-                            borderWidth: 2
-                        }]
+                        datasets: [{ data: values, backgroundColor: neoColors, borderColor: '#000', borderWidth: 2 }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: { legend: { display: false } },
-                        scales: {
-                            y: { beginAtZero: true, ticks: { precision: 0 } }
-                        }
+                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
                     }
                 });
             };
@@ -586,7 +590,6 @@
 
         function renderTable() {
             if (activeTab !== 'pelajar') return;
-
             const tbody = document.getElementById('student-table-body');
             tbody.innerHTML = '';
 
@@ -616,7 +619,6 @@
 
         function exportToCSV() {
             if (filteredData.length === 0) return showToast("Tiada data untuk diexport!", "error");
-
             const headers = ['Nama', 'NoKP', 'Tingkatan', 'Kelas', 'Jantina', 'Unit', 'Kelab', 'Sukan', 'Rumah'];
             const csvRows = [headers.join(',')];
 
